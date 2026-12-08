@@ -19,9 +19,9 @@ rss:
       name: La Vanguardia
       url: https://www.lavanguardia.com/rss/home.xml
       max_items: 30
-    - id: europa-press
-      name: Europa Press
-      url: https://www.europapress.es/rss/rss.aspx
+    - id: 20minutos
+      name: 20minutos
+      url: https://www.20minutos.es/rss/
       max_items: 30
     - id: boe
       name: Boletín Oficial del Estado
