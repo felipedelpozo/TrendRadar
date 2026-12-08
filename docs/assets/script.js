@@ -1869,7 +1869,7 @@ function createSelectControl(mod, path, label, options, opts = {}) {
         if (typeof opt === 'object' && opt !== null) {
             return `<option value="${opt.value}">${opt.label}</option>`;
         }
-        return `<option value="${opt}">${opt}</option>`;
+        return `<option value="${opt}">${t('value.' + opt)}</option>`;
     }).join('');
     return `
         <div>
@@ -4948,7 +4948,7 @@ function renderBehaviorToggles(cfg, presetName, periodKey, rawCfg = null) {
         <span class="text-[10px] text-gray-400">${t('tl.report')}</span>
         <select class="text-[10px] border border-gray-200 rounded px-1 py-0.5 bg-white"
                 onchange="onTlSelect('${presetName}','${periodKey}','report_mode',this.value)">
-            ${reportModes.map(m => `<option value="${m}" ${cfg.report_mode === m ? 'selected' : ''}>${m}</option>`).join('')}
+            ${reportModes.map(m => `<option value="${m}" ${cfg.report_mode === m ? 'selected' : ''}>${t('value.' + m)}</option>`).join('')}
         </select>
     </div>`;
 
@@ -4957,7 +4957,7 @@ function renderBehaviorToggles(cfg, presetName, periodKey, rawCfg = null) {
         <span class="text-[10px] text-gray-400">${t('tl.aiMode')}</span>
         <select class="text-[10px] border border-gray-200 rounded px-1 py-0.5 bg-white"
                 onchange="onTlSelect('${presetName}','${periodKey}','ai_mode',this.value)">
-            ${aiModes.map(m => `<option value="${m}" ${(cfg.ai_mode || 'follow_report') === m ? 'selected' : ''}>${m}</option>`).join('')}
+            ${aiModes.map(m => `<option value="${m}" ${(cfg.ai_mode || 'follow_report') === m ? 'selected' : ''}>${t('value.' + m)}</option>`).join('')}
         </select>
     </div>`;
 
@@ -5013,8 +5013,8 @@ function renderBehaviorToggles(cfg, presetName, periodKey, rawCfg = null) {
                 <select class="text-[10px] w-full border border-gray-200 rounded px-1.5 py-1 bg-white"
                         onchange="onTlOptionalSelect('${presetName}','${periodKey}','filter_method',this.value)">
                     <option value="" ${filterMethod === '' ? 'selected' : ''}>${t('tl.inherit')}</option>
-                    <option value="keyword" ${filterMethod === 'keyword' ? 'selected' : ''}>keyword</option>
-                    <option value="ai" ${filterMethod === 'ai' ? 'selected' : ''}>ai</option>
+                    <option value="keyword" ${filterMethod === 'keyword' ? 'selected' : ''}>${t('value.keyword')}</option>
+                    <option value="ai" ${filterMethod === 'ai' ? 'selected' : ''}>${t('value.ai')}</option>
                 </select>
             </div>
             <div>
