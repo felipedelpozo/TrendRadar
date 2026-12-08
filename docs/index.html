@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>TrendRadar 配置文件编辑器</title>
+    <title data-i18n="nav.title">TrendRadar 配置文件编辑器</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- FontAwesome -->
@@ -32,11 +32,11 @@
             </div>
 
             <div class="flex items-center gap-3">
-                <!-- 中英文切换 -->
-                <button id="lang-toggle-btn" onclick="switchLang(getLang()==='zh'?'en':'zh')" class="flex items-center gap-1.5 text-xs font-semibold text-gray-600 hover:text-blue-600 hover:bg-blue-50 px-2.5 py-1.5 rounded-md border border-gray-200 transition-colors select-none" title="切换到 English">
-                    <i class="fa-solid fa-globe text-gray-400"></i>
-                    <span id="lang-toggle-label">EN</span>
-                </button>
+                <select id="lang-select" onchange="switchLang(this.value)" aria-label="界面语言" class="text-xs font-semibold text-gray-600 bg-white hover:bg-blue-50 px-2 py-1.5 rounded-md border border-gray-200">
+                    <option value="zh" lang="zh-CN">中文</option>
+                    <option value="en" lang="en">English</option>
+                    <option value="es" lang="es">Español</option>
+                </select>
                 <button onclick="openLoadConfigModal()" class="text-xs text-blue-600 hover:text-blue-800 underline flex items-center gap-1">
                     <i class="fa-solid fa-cloud-arrow-down"></i><span data-i18n="nav.loadLatest">加载官网最新配置</span>
                 </button>
@@ -122,11 +122,11 @@
             <div class="flex items-center justify-between px-6 py-3 bg-white border-b border-gray-200">
                 <div class="flex items-center gap-3">
                     <span class="text-sm font-bold text-gray-700"><i class="fa-solid fa-list-check mr-2"></i><span id="right-panel-title" data-i18n="panel.configModules">配置模块</span></span>
-                    <button id="version-check-btn" onclick="checkVersion()" class="text-xs bg-indigo-500 hover:bg-indigo-600 text-white px-3 py-1 rounded shadow-sm transition-all flex items-center gap-1.5" title="检测 config.yaml 版本">
+                    <button id="version-check-btn" onclick="checkVersion()" class="text-xs bg-indigo-500 hover:bg-indigo-600 text-white px-3 py-1 rounded shadow-sm transition-all flex items-center gap-1.5" title="检测 config.yaml 版本" data-i18n-title="panel.versionCheckConfig">
                         <i class="fa-solid fa-code-compare"></i>
                         <span data-i18n="panel.versionCheck">版本检测</span>
                     </button>
-                    <button onclick="resetToDefault()" class="text-xs text-gray-400 hover:text-red-500 transition-colors px-2 py-1" title="重置当前内容为默认状态">
+                    <button onclick="resetToDefault()" class="text-xs text-gray-400 hover:text-red-500 transition-colors px-2 py-1" title="重置当前内容为默认状态" data-i18n-title="panel.reset">
                         <i class="fa-solid fa-rotate-left"></i>
                     </button>
                 </div>
@@ -156,7 +156,7 @@
         <!-- 支持侧栏 (固定，不随内容滚动) -->
         <div class="support-sidebar-wrap flex-shrink-0 relative">
             <!-- 折叠/展开按钮 (侧栏左边缘) -->
-            <button id="sidebar-toggle-btn" class="sidebar-toggle-btn" onclick="toggleSupportSidebar()" title="收起侧栏">
+            <button id="sidebar-toggle-btn" class="sidebar-toggle-btn" onclick="toggleSupportSidebar()" title="收起侧栏" data-i18n-title="sidebar.collapse">
                 <i class="fa-solid fa-chevron-right text-[10px]"></i>
             </button>
             <div id="support-sidebar" class="support-sidebar border-l border-gray-200 bg-gradient-to-b from-orange-50/30 via-white to-pink-50/20 flex flex-col">
@@ -203,7 +203,7 @@
                     </div>
                     <div class="flex justify-center relative">
                         <div class="sidebar-qr group-hover:shadow-md">
-                            <img src="./assets/weixin.webp" alt="微信公众号" class="w-full h-full object-contain">
+                            <img src="./assets/weixin.webp" alt="微信公众号" data-i18n-alt="common.wechatAccount" class="w-full h-full object-contain">
                         </div>
                         <div class="sidebar-enlarge-hint">
                             <i class="fa-solid fa-expand mr-1"></i><span data-i18n="sidebar.clickEnlarge">点击放大</span>
@@ -225,7 +225,7 @@
                     </div>
                     <div class="flex justify-center relative">
                         <div class="sidebar-qr group-hover:shadow-md">
-                            <img src="https://cdn-1258574687.cos.ap-shanghai.myqcloud.com/img/%2F2026%2F01%2F18ecce7c224ce0ea4c59394c29e408f8-e0d1db45.webp" alt="微信支付" class="w-full h-full object-contain">
+                            <img src="https://cdn-1258574687.cos.ap-shanghai.myqcloud.com/img/%2F2026%2F01%2F18ecce7c224ce0ea4c59394c29e408f8-e0d1db45.webp" alt="微信支付" data-i18n-alt="common.wechatPay" class="w-full h-full object-contain">
                         </div>
                         <div class="sidebar-enlarge-hint">
                             <i class="fa-solid fa-expand mr-1"></i><span data-i18n="sidebar.clickEnlarge">点击放大</span>
@@ -304,16 +304,16 @@
                             <span class="font-bold text-gray-700" data-i18n="rssModal.bingNews">Bing 新闻 (支持任意关键词)</span>
                         </div>
                         <div class="grid grid-cols-2 gap-2 mb-2">
-                             <button onclick="fillRssUrl('https://www.bing.com/news/search?q=科技+编程&format=RSS')" class="text-left text-[10px] border border-gray-200 hover:border-blue-400 hover:bg-blue-50 hover:text-blue-600 rounded px-2 py-1.5 transition-colors truncate" title="点击填入">
+                             <button onclick="fillRssExample('科技+编程','tecnología y programación')" class="text-left text-[10px] border border-gray-200 hover:border-blue-400 hover:bg-blue-50 hover:text-blue-600 rounded px-2 py-1.5 transition-colors truncate" title="点击填入" data-i18n-title="rssModal.fillExample">
                                 🚀 科技/编程
                             </button>
-                             <button onclick="fillRssUrl('https://www.bing.com/news/search?q=全球新闻&format=RSS')" class="text-left text-[10px] border border-gray-200 hover:border-blue-400 hover:bg-blue-50 hover:text-blue-600 rounded px-2 py-1.5 transition-colors truncate" title="点击填入">
+                             <button onclick="fillRssExample('全球新闻','noticias internacionales')" class="text-left text-[10px] border border-gray-200 hover:border-blue-400 hover:bg-blue-50 hover:text-blue-600 rounded px-2 py-1.5 transition-colors truncate" title="点击填入" data-i18n-title="rssModal.fillExample">
                                 🌍 全球新闻
                             </button>
-                             <button onclick="fillRssUrl('https://www.bing.com/news/search?q=人工智能&format=RSS')" class="text-left text-[10px] border border-gray-200 hover:border-blue-400 hover:bg-blue-50 hover:text-blue-600 rounded px-2 py-1.5 transition-colors truncate" title="点击填入">
+                             <button onclick="fillRssExample('人工智能','inteligencia artificial')" class="text-left text-[10px] border border-gray-200 hover:border-blue-400 hover:bg-blue-50 hover:text-blue-600 rounded px-2 py-1.5 transition-colors truncate" title="点击填入" data-i18n-title="rssModal.fillExample">
                                 🤖 人工智能
                             </button>
-                             <button onclick="fillRssUrl('https://www.bing.com/news/search?q=黄金价格+走势&format=RSS')" class="text-left text-[10px] border border-gray-200 hover:border-blue-400 hover:bg-blue-50 hover:text-blue-600 rounded px-2 py-1.5 transition-colors truncate" title="点击填入">
+                             <button onclick="fillRssExample('黄金价格+走势','precio del oro')" class="text-left text-[10px] border border-gray-200 hover:border-blue-400 hover:bg-blue-50 hover:text-blue-600 rounded px-2 py-1.5 transition-colors truncate" title="点击填入" data-i18n-title="rssModal.fillExample">
                                 💰 黄金/财经
                             </button>
                         </div>
@@ -517,22 +517,22 @@
                 <div>
                     <label class="block text-xs font-bold text-gray-600 mb-1" data-i18n="tlModal.presetKeyLabel">模式标识 (key)</label>
                     <input type="text" id="tl-new-preset-key" placeholder="英文标识，如 my_schedule" data-i18n-placeholder="tlModal.presetKeyPlaceholder" class="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-purple-500 text-sm">
-                    <p class="text-[10px] text-gray-400 mt-1">仅支持英文、数字和下划线，将作为 YAML 中的 key</p>
+                    <p class="text-[10px] text-gray-400 mt-1" data-i18n="tlModal.presetKeyHint">仅支持英文、数字和下划线，将作为 YAML 中的 key</p>
                 </div>
                 <div>
                     <label class="block text-xs font-bold text-gray-600 mb-1" data-i18n="tlModal.nameLabel">显示名称</label>
-                    <input type="text" id="tl-new-preset-name" placeholder="如：我的调度" class="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-purple-500 text-sm">
+                    <input type="text" id="tl-new-preset-name" placeholder="如：我的调度" data-i18n-placeholder="tlModal.presetNamePlaceholder" class="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-purple-500 text-sm">
                 </div>
                 <div>
                     <label class="block text-xs font-bold text-gray-600 mb-1" data-i18n="tlModal.descLabel">描述（可选）</label>
-                    <input type="text" id="tl-new-preset-desc" placeholder="简短描述此模式的用途" class="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-purple-500 text-sm">
+                    <input type="text" id="tl-new-preset-desc" placeholder="简短描述此模式的用途" data-i18n-placeholder="tlModal.presetDescPlaceholder" class="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-purple-500 text-sm">
                 </div>
                 <div>
                     <label class="block text-xs font-bold text-gray-600 mb-1" data-i18n="tlModal.templateLabel">基于模板</label>
                     <select id="tl-new-preset-template" class="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-purple-500 text-sm">
-                        <option value="">空白模板（仅采集，不推送不分析）</option>
+                        <option value="" data-i18n="tlModal.emptyTemplate">空白模板（仅采集，不推送不分析）</option>
                     </select>
-                    <p class="text-[10px] text-gray-400 mt-1">复制已有模式的全部配置作为起点</p>
+                    <p class="text-[10px] text-gray-400 mt-1" data-i18n="tlModal.templateHint">复制已有模式的全部配置作为起点</p>
                 </div>
             </div>
             <div class="flex justify-end gap-2 mt-6">
@@ -553,7 +553,7 @@
                 <div>
                     <label class="block text-xs font-bold text-gray-600 mb-1" data-i18n="tlModal.periodKeyLabel">时间段标识 (key)</label>
                     <input type="text" id="tl-new-period-key" placeholder="英文标识，如 morning_push" data-i18n-placeholder="tlModal.periodKeyPlaceholder" class="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-sm">
-                    <p class="text-[10px] text-gray-400 mt-1">仅支持英文、数字和下划线</p>
+                    <p class="text-[10px] text-gray-400 mt-1" data-i18n="tlModal.periodKeyHint">仅支持英文、数字和下划线</p>
                 </div>
                 <div>
                     <label class="block text-xs font-bold text-gray-600 mb-1" data-i18n="tlModal.nameLabel">显示名称</label>
@@ -580,6 +580,7 @@
         </div>
     </div>
 
+    <script src="./assets/i18n.es.js"></script>
     <script src="./assets/i18n.js"></script>
     <script src="./assets/script.js"></script>
 </body>

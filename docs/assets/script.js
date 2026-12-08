@@ -116,7 +116,7 @@ function getQrModalData() {
             title: t('qr.weixin.title'),
             subtitle: t('qr.weixin.subtitle'),
             img: './assets/weixin.webp',
-            alt: '微信公众号',
+            alt: t('common.wechatAccount'),
             hint: t('qr.weixin.hint')
         },
         donate: {
@@ -125,7 +125,7 @@ function getQrModalData() {
             title: t('qr.donate.title'),
             subtitle: t('qr.donate.subtitle'),
             img: 'https://cdn-1258574687.cos.ap-shanghai.myqcloud.com/img/%2F2026%2F01%2F18ecce7c224ce0ea4c59394c29e408f8-e0d1db45.webp',
-            alt: '微信支付',
+            alt: t('common.wechatPay'),
             hint: t('qr.donate.hint')
         }
     };
@@ -177,7 +177,7 @@ const INITIAL_YAML = `# 在此粘贴你的 config.yaml...
 // 获取内置默认 config.yaml（按中英文返回）
 function getDefaultYaml(lang) {
     const target = lang || (typeof getLang === 'function' ? getLang() : 'zh');
-    if (target === 'en' && typeof DEFAULT_YAML_EN === 'string' && DEFAULT_YAML_EN.trim()) {
+    if (target !== 'zh' && typeof DEFAULT_YAML_EN === 'string' && DEFAULT_YAML_EN.trim()) {
         return DEFAULT_YAML_EN;
     }
     if (typeof DEFAULT_YAML_ZH === 'string' && DEFAULT_YAML_ZH.trim()) {
@@ -190,7 +190,7 @@ function getInitialYaml() { return getDefaultYaml(); }
 // 获取内置默认 search_queries.txt（按中英文返回）
 function getDefaultSearchQueries(lang) {
     const target = lang || (typeof getLang === 'function' ? getLang() : 'zh');
-    if (target === 'en' && typeof DEFAULT_SEARCH_QUERIES_EN === 'string' && DEFAULT_SEARCH_QUERIES_EN.trim()) {
+    if (target !== 'zh' && typeof DEFAULT_SEARCH_QUERIES_EN === 'string' && DEFAULT_SEARCH_QUERIES_EN.trim()) {
         return DEFAULT_SEARCH_QUERIES_EN;
     }
     if (typeof DEFAULT_SEARCH_QUERIES_ZH === 'string' && DEFAULT_SEARCH_QUERIES_ZH.trim()) {
@@ -216,8 +216,7 @@ const REMOTE_VERSION_URL = GITHUB_RAW_BASE + 'version_configs';
 // 远程配置文件路径随当前语言切换：中文用 config.yaml，英文用 config.en.yaml 等
 // 仅文件名不同，复用同一上游仓库与 CDN 回退源
 function remoteConfigPath(type) {
-    const en = (typeof getLang === 'function' && getLang() === 'en');
-    const suffix = en ? '.en' : '';
+    const suffix = typeof getLang === 'function' && getLang() !== 'zh' ? '.en' : '';
     const names = {
         config: 'config/config' + suffix + '.yaml',
         frequency: 'config/frequency_words' + suffix + '.txt',
@@ -447,11 +446,10 @@ function debounceSaveTimeline() {
     }, 1000);
 }
 
-// 切换全站中英文时：若编辑器中仍是未改动的内置默认模板，自动切换语言版本
-window.onLanguageSwitched = function(lang) {
-    const otherLang = lang === 'en' ? 'zh' : 'en';
+// Switch sample templates only while the user has left them unedited.
+window.onLanguageSwitched = function(lang, previousLang) {
     const yamlEditor = document.getElementById('yaml-editor');
-    if (yamlEditor && currentYaml === getDefaultYaml(otherLang)) {
+    if (yamlEditor && currentYaml === getDefaultYaml(previousLang)) {
         const nextYaml = getDefaultYaml(lang);
         yamlEditor.value = nextYaml;
         currentYaml = nextYaml;
@@ -460,12 +458,27 @@ window.onLanguageSwitched = function(lang) {
     }
 
     const searchEditor = document.getElementById('search-editor');
-    if (searchEditor && currentSearch === getDefaultSearchQueries(otherLang)) {
+    if (searchEditor && currentSearch === getDefaultSearchQueries(previousLang)) {
         const nextSearch = getDefaultSearchQueries(lang);
         searchEditor.value = nextSearch;
         currentSearch = nextSearch;
         currentSearchData = null;
         updateBackdrop('search-editor', 'search-backdrop');
+    }
+
+    if (currentFrequency === t('init.frequencyPlaceholder', null, previousLang)) {
+        const frequencyEditor = document.getElementById('frequency-editor');
+        currentFrequency = t('init.frequencyPlaceholder');
+        frequencyEditor.value = currentFrequency;
+        currentFrequencyData = null;
+        updateBackdrop('frequency-editor', 'frequency-backdrop');
+    }
+
+    if (currentTimeline === t('init.timelinePlaceholder', null, previousLang)) {
+        const timelineEditor = document.getElementById('timeline-editor');
+        currentTimeline = t('init.timelinePlaceholder');
+        timelineEditor.value = currentTimeline;
+        updateBackdrop('timeline-editor', 'timeline-backdrop');
     }
 
     updateSaveTimeDisplay();
@@ -684,7 +697,7 @@ function formatSaveTime(isoString) {
     if (diffHours < 24) return diffHours + t('time.hoursAgo');
     if (diffDays < 7) return diffDays + t('time.daysAgo');
 
-    return date.toLocaleDateString(getLang() === 'zh' ? 'zh-CN' : 'en-US', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+    return date.toLocaleDateString(getLocale(), { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
 }
 
 // 更新保存时间显示
@@ -697,7 +710,7 @@ function updateSaveTimeDisplay() {
     const configLabelEl = document.getElementById('config-save-label');
     if (configTimeEl) {
         configTimeEl.textContent = formatSaveTime(configTime);
-        configTimeEl.title = configTime ? new Date(configTime).toLocaleString(getLang() === 'zh' ? 'zh-CN' : 'en-US') : t('save.notSaved');
+        configTimeEl.title = configTime ? new Date(configTime).toLocaleString(getLocale()) : t('save.notSaved');
         if (configLabelEl) {
             if (configTime) {
                 configLabelEl.classList.remove('hidden');
@@ -712,7 +725,7 @@ function updateSaveTimeDisplay() {
     const frequencyLabelEl = document.getElementById('frequency-save-label');
     if (frequencyTimeEl) {
         frequencyTimeEl.textContent = formatSaveTime(frequencyTime);
-        frequencyTimeEl.title = frequencyTime ? new Date(frequencyTime).toLocaleString(getLang() === 'zh' ? 'zh-CN' : 'en-US') : t('save.notSaved');
+        frequencyTimeEl.title = frequencyTime ? new Date(frequencyTime).toLocaleString(getLocale()) : t('save.notSaved');
         if (frequencyLabelEl) {
             if (frequencyTime) {
                 frequencyLabelEl.classList.remove('hidden');
@@ -728,7 +741,7 @@ function updateSaveTimeDisplay() {
     const searchLabelEl = document.getElementById('search-save-label');
     if (searchTimeEl) {
         searchTimeEl.textContent = formatSaveTime(searchTime);
-        searchTimeEl.title = searchTime ? new Date(searchTime).toLocaleString(getLang() === 'zh' ? 'zh-CN' : 'en-US') : t('save.notSaved');
+        searchTimeEl.title = searchTime ? new Date(searchTime).toLocaleString(getLocale()) : t('save.notSaved');
         if (searchLabelEl) {
             if (searchTime) {
                 searchLabelEl.classList.remove('hidden');
@@ -744,7 +757,7 @@ function updateSaveTimeDisplay() {
     const timelineLabelEl = document.getElementById('timeline-save-label');
     if (timelineTimeEl) {
         timelineTimeEl.textContent = formatSaveTime(timelineTime);
-        timelineTimeEl.title = timelineTime ? new Date(timelineTime).toLocaleString(getLang() === 'zh' ? 'zh-CN' : 'en-US') : t('save.notSaved');
+        timelineTimeEl.title = timelineTime ? new Date(timelineTime).toLocaleString(getLocale()) : t('save.notSaved');
         if (timelineLabelEl) {
             if (timelineTime) {
                 timelineLabelEl.classList.remove('hidden');
@@ -4393,6 +4406,11 @@ function fillRssUrl(url) {
             input.classList.remove('ring-2', 'ring-blue-500', 'bg-blue-50');
         }, 500);
     }
+}
+
+function fillRssExample(chineseQuery, spanishQuery) {
+    const query = getLang() === 'es' ? encodeURIComponent(spanishQuery) : chineseQuery;
+    fillRssUrl('https://www.bing.com/news/search?q=' + query + '&format=RSS');
 }
 
 // ==========================================
@@ -8629,5 +8647,6 @@ function toggleSupportSidebar() {
     const btn = document.getElementById('sidebar-toggle-btn');
     const isCollapsed = wrap.classList.toggle('collapsed');
     btn.classList.toggle('is-collapsed', isCollapsed);
-    btn.title = isCollapsed ? t('sidebar.expand') : t('sidebar.collapse');
+    btn.dataset.i18nTitle = isCollapsed ? 'sidebar.expand' : 'sidebar.collapse';
+    btn.title = t(btn.dataset.i18nTitle);
 }

@@ -7,7 +7,8 @@
     const STORAGE_KEY_LANG = 'trendradar_lang';
     let currentLang = 'zh';
 
-    const T = { zh: {}, en: {} };
+    const LOCALES = { zh: 'zh-CN', en: 'en-US', es: 'es-ES' };
+    const T = { zh: {}, en: {}, es: EDITOR_ES_TRANSLATIONS };
 
     function add(entries) {
         entries.forEach(function (e) {
@@ -20,6 +21,8 @@
     //  Navigation & Top Bar
     // ═══════════════════════════════════════
     add([
+        ['nav.title', 'TrendRadar 配置文件编辑器', 'TrendRadar Config Editor'],
+        ['nav.language', '界面语言', 'Interface language'],
         ['nav.subtitle', '可视化配置编辑器', 'Visual Config Editor'],
         ['nav.privacy', '纯静态页面，数据仅保存在你的本地浏览器，请放心使用', 'Static page — data is stored only in your browser'],
         ['nav.loadLatest', '加载官网最新配置', 'Load Latest Config'],
@@ -48,6 +51,8 @@
         ['panel.searchEdit', '联网搜索任务', 'Web Search Topics'],
         ['panel.timelineSchedule', '时间线调度', 'Timeline Schedule'],
         ['panel.versionCheck', '版本检测', 'Check Version'],
+        ['panel.versionCheckConfig', '检测 config.yaml 版本', 'Check config.yaml version'],
+        ['panel.reset', '重置当前内容为默认状态', 'Reset the current editor to defaults'],
         ['panel.readOnly', '只读 (请在左侧编辑)', 'Read-only (edit on the left)'],
     ]);
 
@@ -359,6 +364,7 @@
         ['rssModal.bingTip', '小贴士：修改 URL 中的', 'Tip: Modify the'],
         ['rssModal.bingTipSuffix', '参数即可监控任何你感兴趣的话题。', 'parameter to monitor any topic you like.'],
         ['rssModal.moreRef', '更多 RSS 源参考', 'More RSS Feed References'],
+        ['rssModal.fillExample', '点击填入', 'Use this example'],
         ['rssModal.techProgramming', '科技/编程', 'Tech/Programming'],
         ['rssModal.globalNews', '全球新闻', 'Global News'],
         ['rssModal.ai', '人工智能', 'AI'],
@@ -416,6 +422,8 @@
         ['tlModal.presetKeyHint', '仅支持英文、数字和下划线，将作为 YAML 中的 key', 'Letters, digits and underscores only, used as YAML key'],
         ['tlModal.nameLabel', '显示名称', 'Display Name'],
         ['tlModal.descLabel', '描述（可选）', 'Description (optional)'],
+        ['tlModal.presetNamePlaceholder', '如：我的调度', 'e.g., My schedule'],
+        ['tlModal.presetDescPlaceholder', '简短描述此模式的用途', 'Describe when to use this mode'],
         ['tlModal.templateLabel', '基于模板', 'Based on Template'],
         ['tlModal.emptyTemplate', '空白模板（仅采集，不推送不分析）', 'Blank template (collect only, no push/analysis)'],
         ['tlModal.templateHint', '复制已有模式的全部配置作为起点', 'Copy all config from an existing mode as starting point'],
@@ -684,6 +692,8 @@
         ['common.enable', '启用', 'Enable'],
         ['common.disable', '禁用', 'Disable'],
         ['common.close', '关闭', 'Close'],
+        ['common.wechatAccount', '微信公众号', 'WeChat account'],
+        ['common.wechatPay', '微信支付', 'WeChat Pay'],
         ['common.copy', '复制', 'Copy'],
         ['common.save', '保存', 'Save'],
         ['common.hint', '提示：', 'Tip: '],
@@ -703,12 +713,22 @@
         ['ai.copyFailed', '自动复制失败，请手动复制以下内容，然后自行打开 DeepSeek:', 'Auto-copy failed. Please copy the text below manually, then open DeepSeek:'],
     ]);
 
+    add([
+        ['value.current', 'current', 'current'],
+        ['value.daily', 'daily', 'daily'],
+        ['value.incremental', 'incremental', 'incremental'],
+        ['value.keyword', 'keyword', 'keyword'],
+        ['value.platform', 'platform', 'platform'],
+        ['value.ai', 'ai', 'ai'],
+        ['value.follow_report', 'follow_report', 'follow_report'],
+    ]);
+
     // ═══════════════════════════════════════
     //  I18N Engine
     // ═══════════════════════════════════════
 
-    window.t = function (key, replacements) {
-        var dict = T[currentLang] || T.zh;
+    window.t = function (key, replacements, lang = currentLang) {
+        var dict = T[lang] || T.zh;
         var text = dict[key] || T.zh[key] || key;
         if (replacements) {
             if (typeof replacements === 'string') {
@@ -726,16 +746,19 @@
         return currentLang;
     };
 
+    window.getLocale = function () {
+        return LOCALES[currentLang];
+    };
+
     window.switchLang = function (lang) {
-        if (lang !== 'zh' && lang !== 'en') return;
+        if (!Object.hasOwn(LOCALES, lang) || lang === currentLang) return;
+        const previousLang = currentLang;
         currentLang = lang;
         localStorage.setItem(STORAGE_KEY_LANG, lang);
-        document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
-        applyI18n();
-        updateLangToggleUI();
+        applyLanguage();
         if (typeof renderModules === 'function') renderModules();
         if (typeof syncYamlToUI === 'function') syncYamlToUI();
-        if (typeof onLanguageSwitched === 'function') onLanguageSwitched(lang);
+        if (typeof onLanguageSwitched === 'function') onLanguageSwitched(lang, previousLang);
         if (typeof switchTab === 'function') switchTab(typeof currentTab !== 'undefined' ? currentTab : 'config');
     };
 
@@ -761,39 +784,36 @@
             var text = t(key);
             if (text !== key) el.title = text;
         });
+        scope.querySelectorAll('[data-i18n-alt]').forEach(function (el) {
+            var key = el.getAttribute('data-i18n-alt');
+            var text = t(key);
+            if (text !== key) el.alt = text;
+        });
     }
 
     window.applyI18n = applyI18n;
 
-    function updateLangToggleUI() {
-        var btn = document.getElementById('lang-toggle-btn');
-        var label = document.getElementById('lang-toggle-label');
-        if (btn) {
-            btn.title = currentLang === 'zh' ? 'Switch to English' : '切换到中文';
-        }
-        if (label) {
-            label.textContent = currentLang === 'zh' ? 'EN' : '中';
+    function applyLanguage() {
+        document.documentElement.lang = getLocale();
+        applyI18n();
+        var select = document.getElementById('lang-select');
+        if (select) {
+            select.value = currentLang;
+            select.setAttribute('aria-label', t('nav.language'));
         }
     }
 
     // Auto-init
     (function init() {
         var saved = localStorage.getItem(STORAGE_KEY_LANG);
-        if (saved === 'zh' || saved === 'en') {
-            currentLang = saved;
-        } else {
-            currentLang = (navigator.language || '').startsWith('zh') ? 'zh' : 'en';
-        }
-        document.documentElement.lang = currentLang === 'zh' ? 'zh-CN' : 'en';
+        var browserLang = (navigator.language || '').toLowerCase().split('-')[0];
+        currentLang = Object.hasOwn(LOCALES, saved) ? saved :
+            Object.hasOwn(LOCALES, browserLang) ? browserLang : 'en';
 
         if (document.readyState === 'loading') {
-            document.addEventListener('DOMContentLoaded', function () {
-                applyI18n();
-                updateLangToggleUI();
-            });
+            document.addEventListener('DOMContentLoaded', applyLanguage);
         } else {
-            applyI18n();
-            updateLangToggleUI();
+            applyLanguage();
         }
     })();
 })();
