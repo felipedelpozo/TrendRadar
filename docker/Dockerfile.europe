@@ -1,0 +1,8 @@
+FROM wantcat/trendradar:6.12.0@sha256:3720ceeaded68727734113acc1ae862eb93c566e9b9cd368456ab9654bb49c88
+
+COPY trendradar/ /app/trendradar/
+COPY config/europe/ /app/config/
+COPY config/timeline.en.yaml /app/config/timeline.yaml
+
+ENV TZ=Europe/Madrid \
+    TREND_RADAR_REPORT_LANG=es

@@ -9,6 +9,7 @@ from datetime import datetime
 from typing import Dict, List, Optional, Callable
 
 from trendradar.report.helpers import html_escape
+from trendradar.report.locale import format_article_count, report_localizer
 
 
 def render_rss_html_content(
@@ -36,7 +37,8 @@ def render_rss_html_content(
     Returns:
         渲染后的 HTML 字符串
     """
-    html = """
+    localize = report_localizer()
+    html = localize("""
     <!DOCTYPE html>
     <html>
     <head>
@@ -299,22 +301,22 @@ def render_rss_html_content(
                 <div class="header-info">
                     <div class="info-item">
                         <span class="info-label">订阅条目</span>
-                        <span class="info-value">"""
+                        <span class="info-value">""")
 
-    html += f"{total_count} 条"
+    html += format_article_count(total_count, localize)
 
-    html += """</span>
+    html += localize("""</span>
                     </div>
                     <div class="info-item">
                         <span class="info-label">生成时间</span>
-                        <span class="info-value">"""
+                        <span class="info-value">""")
 
     # 使用提供的时间函数或默认 datetime.now
     if get_time_func:
         now = get_time_func()
     else:
         now = datetime.now()
-    html += now.strftime("%m-%d %H:%M")
+    html += now.strftime(localize("%m-%d %H:%M"))
 
     html += """</span>
                     </div>
@@ -343,7 +345,7 @@ def render_rss_html_content(
                 <div class="feed-group">
                     <div class="feed-header">
                         <div class="feed-name">{escaped_feed_name}</div>
-                        <div class="feed-count">{len(items)} 条</div>
+                        <div class="feed-count">{format_article_count(len(items), localize)}</div>
                     </div>"""
 
         for item in items:
@@ -364,7 +366,7 @@ def render_rss_html_content(
                 html += f'<span class="rss-time">{html_escape(published_at)}</span>'
 
             if author:
-                html += f'<span class="rss-author">by {html_escape(author)}</span>'
+                html += f'<span class="rss-author">{localize('by ')}{html_escape(author)}</span>'
 
             html += """
                         </div>
@@ -390,7 +392,7 @@ def render_rss_html_content(
         html += """
                 </div>"""
 
-    html += """
+    html += localize("""
             </div>
 
             <div class="footer">
@@ -477,6 +479,6 @@ def render_rss_html_content(
         </script>
     </body>
     </html>
-    """
+    """)
 
     return html

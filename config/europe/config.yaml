@@ -1,0 +1,85 @@
+app:
+  timezone: Europe/Madrid
+  show_version_update: false
+
+platforms:
+  enabled: false
+
+rss:
+  enabled: true
+  freshness_filter:
+    enabled: true
+    max_age_days: 2
+  feeds:
+    - id: el-pais
+      name: El País
+      url: https://feeds.elpais.com/mrss-s/pages/ep/site/elpais.com/portada
+      max_items: 30
+    - id: la-vanguardia
+      name: La Vanguardia
+      url: https://www.lavanguardia.com/rss/home.xml
+      max_items: 30
+    - id: europa-press
+      name: Europa Press
+      url: https://www.europapress.es/rss/rss.aspx
+      max_items: 30
+    - id: boe
+      name: Boletín Oficial del Estado
+      url: https://www.boe.es/rss/boe.php
+      max_items: 25
+    - id: xataka
+      name: Xataka
+      url: https://www.xataka.com/index.xml
+      max_items: 25
+    - id: euronews-es
+      name: Euronews
+      url: https://es.euronews.com/rss?format=mrss&level=theme&name=news
+      max_items: 30
+    - id: france24-europa
+      name: France 24 Europa
+      url: https://www.france24.com/es/europa/rss
+      max_items: 25
+    - id: parlamento-europeo
+      name: Parlamento Europeo
+      url: https://www.europarl.europa.eu/rss/doc/press-releases/es.xml
+      max_items: 25
+    - id: comision-europea
+      name: Comisión Europea
+      url: https://ec.europa.eu/commission/presscorner/api/rss
+      max_items: 25
+    - id: bce
+      name: Banco Central Europeo
+      url: https://www.ecb.europa.eu/rss/press.html
+      max_items: 20
+    - id: bei
+      name: Banco Europeo de Inversiones
+      url: https://www.eib.org/en/press/all/index.rss
+      max_items: 20
+
+report:
+  mode: current
+
+display:
+  region_order: [new_items, rss]
+  regions:
+    new_items: true
+    rss: true
+
+web_search:
+  enabled: false
+
+notification:
+  enabled: false
+
+ai_analysis:
+  enabled: false
+
+ai_translation:
+  enabled: false
+
+storage:
+  backend: local
+  formats:
+    sqlite: true
+    txt: false
+    html: true

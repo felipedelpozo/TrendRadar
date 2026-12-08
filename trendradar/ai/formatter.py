@@ -303,6 +303,10 @@ def render_ai_analysis_html_rich(result: AIAnalysisResult) -> str:
     if not result:
         return ""
 
+    from trendradar.report.locale import report_localizer
+
+    localize = report_localizer()
+
     # 检查是否成功
     if not result.success:
         if result.skipped:
@@ -310,10 +314,10 @@ def render_ai_analysis_html_rich(result: AIAnalysisResult) -> str:
                 <div class="ai-section">
                     <div class="ai-info"><!--EMAIL_STRIP_START--><svg class="ui-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="margin-right:6px;"><circle cx="8" cy="8" r="6"/><path d="M8 7.2v3.6M8 5.2h.01"/></svg><!--EMAIL_STRIP_END-->{_escape_html(str(result.error))}</div>
                 </div>"""
-        error_msg = result.error or "未知错误"
+        error_msg = result.error or localize("未知错误")
         return f"""
                 <div class="ai-section">
-                    <div class="ai-warning">AI 分析失败: {_escape_html(str(error_msg))}</div>
+                    <div class="ai-warning">{localize('AI 分析失败:')} {_escape_html(str(error_msg))}</div>
                 </div>"""
 
     _AI_BLOCK_ICONS = {
@@ -333,7 +337,7 @@ def render_ai_analysis_html_rich(result: AIAnalysisResult) -> str:
                     <div class="ai-block" data-ai-accent="{accent}">
                         <div class="ai-block-head">
                             <div class="ai-block-title"><!--EMAIL_STRIP_START--><span class="ai-block-icon-wrap accent-{accent}">{icon_svg}</span><!--EMAIL_STRIP_END--><span>{title}</span></div>
-                            <!--EMAIL_STRIP_START--><button type="button" class="ai-block-copy-btn" title="复制本节内容" aria-label="复制本节内容">{_COPY_ICON_SVG}</button><!--EMAIL_STRIP_END-->
+                            <!--EMAIL_STRIP_START--><button type="button" class="ai-block-copy-btn" title="{localize('复制本节内容')}" aria-label="{localize('复制本节内容')}">{_COPY_ICON_SVG}</button><!--EMAIL_STRIP_END-->
                         </div>
                         <div class="ai-block-content">{content_html}</div>
                     </div>"""
@@ -343,48 +347,48 @@ def render_ai_analysis_html_rich(result: AIAnalysisResult) -> str:
                     <div class="ai-section-header">
                         <div class="ai-section-header-left">
                             <!--EMAIL_STRIP_START--><span class="section-icon-badge badge-ai"><svg class="ai-title-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 1.5l1.45 4.55L14 7.5l-4.55 1.45L8 13.5l-1.45-4.55L2 7.5l4.55-1.45z"/></svg></span><!--EMAIL_STRIP_END-->
-                            <div class="ai-section-title">AI 热点分析</div>
+                            <div class="ai-section-title">{localize('AI 热点分析')}</div>
                             <span class="ai-section-badge">AI</span>
                         </div>
-                        <!--EMAIL_STRIP_START--><button type="button" class="ai-copy-all-btn" title="复制全部 AI 研判内容">{_COPY_ICON_SVG}<span>复制全文</span></button><!--EMAIL_STRIP_END-->
+                        <!--EMAIL_STRIP_START--><button type="button" class="ai-copy-all-btn" title="{localize('复制全部 AI 研判内容')}">{_COPY_ICON_SVG}<span>{localize('复制全文')}</span></button><!--EMAIL_STRIP_END-->
                     </div>
                     <div class="ai-blocks-grid">"""
 
     if result.core_trends:
         content = _format_list_content(result.core_trends)
         content_html = _escape_html(content).replace("\n", "<br>")
-        ai_html += _render_block("核心热点态势", content_html, "core")
+        ai_html += _render_block(localize("核心热点态势"), content_html, "core")
 
     if result.sentiment_controversy:
         content = _format_list_content(result.sentiment_controversy)
         content_html = _escape_html(content).replace("\n", "<br>")
-        ai_html += _render_block("舆论风向争议", content_html, "sentiment")
+        ai_html += _render_block(localize("舆论风向争议"), content_html, "sentiment")
 
     if result.signals:
         content = _format_list_content(result.signals)
         content_html = _escape_html(content).replace("\n", "<br>")
-        ai_html += _render_block("异动与弱信号", content_html, "signals")
+        ai_html += _render_block(localize("异动与弱信号"), content_html, "signals")
 
     if result.rss_insights:
         content = _format_list_content(result.rss_insights)
         content_html = _escape_html(content).replace("\n", "<br>")
-        ai_html += _render_block("RSS 深度洞察", content_html, "rss")
+        ai_html += _render_block(localize("RSS 深度洞察"), content_html, "rss")
 
     if result.search_insights:
         content = _format_list_content(result.search_insights)
         content_html = _escape_html(content).replace("\n", "<br>")
-        ai_html += _render_block("联网搜索专题研判", content_html, "search")
+        ai_html += _render_block(localize("联网搜索专题研判"), content_html, "search")
 
     if result.outlook_strategy:
         content = _format_list_content(result.outlook_strategy)
         content_html = _escape_html(content).replace("\n", "<br>")
-        ai_html += _render_block("研判策略建议", content_html, "strategy")
+        ai_html += _render_block(localize("研判策略建议"), content_html, "strategy")
 
     if result.standalone_summaries:
         summaries_text = _format_standalone_summaries(result.standalone_summaries)
         if summaries_text:
             summaries_html = _escape_html(summaries_text).replace("\n", "<br>")
-            ai_html += _render_block("独立源点速览", summaries_html, "standalone")
+            ai_html += _render_block(localize("独立源点速览"), summaries_html, "standalone")
 
     ai_html += """
                     </div>

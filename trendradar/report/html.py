@@ -13,6 +13,7 @@ from typing import Any, Dict, List, Optional, Callable
 from trendradar.report.helpers import html_escape, calculate_rank_trend
 from trendradar.utils.time import convert_time_for_display
 from trendradar.ai.formatter import render_ai_analysis_html_rich
+from trendradar.report.locale import format_article_count, report_localizer
 
 
 _EMAIL_STRIP_DOM_RE = re.compile(
@@ -94,11 +95,12 @@ def render_html_content(
         渲染后的 HTML 字符串
     """
     # 默认区域顺序
+    localize = report_localizer()
     default_region_order = ["hotlist", "rss", "web_search", "new_items", "standalone", "ai_analysis"]
     if region_order is None:
         region_order = default_region_order
 
-    html = """
+    html = localize("""
     <!DOCTYPE html>
     <html>
     <head>
@@ -3376,7 +3378,7 @@ def render_html_content(
                 </div>
                 <!--EMAIL_STRIP_END-->
                 <div class="header-title">热点新闻分析</div>
-                <div class="header-info">"""
+                <div class="header-info">""")
 
     # 使用提供的时间函数或默认 datetime.now
     if get_time_func:
@@ -3478,14 +3480,14 @@ def render_html_content(
         trend_html = ""
         if trend == "up":
             trend_html = (
-                f'<span class="trend-badge trend-up" title="排名上升">'
+                f'<span class="trend-badge trend-up" title="{localize('排名上升')}">'
                 f'<!--EMAIL_STRIP_START-->{_UI_ICONS["trend_up"]}<!--EMAIL_STRIP_END-->'
                 f'<span class="trend-email-glyph">↑</span>'
                 f'</span>'
             )
         elif trend == "down":
             trend_html = (
-                f'<span class="trend-badge trend-down" title="排名下降">'
+                f'<span class="trend-badge trend-down" title="{localize('排名下降')}">'
                 f'<!--EMAIL_STRIP_START-->{_UI_ICONS["trend_down"]}<!--EMAIL_STRIP_END-->'
                 f'<span class="trend-email-glyph">↓</span>'
                 f'</span>'
@@ -3507,7 +3509,7 @@ def render_html_content(
             )
 
         return (
-            f'<span class="rank-trigger" tabindex="0" role="button" aria-label="查看排名变化轨迹" '
+            f'<span class="rank-trigger" tabindex="0" role="button" aria-label="{localize('查看排名变化轨迹')}" '
             f'data-rank-timeline="{payload_json}"{src_attr}>'
             f'<span class="rank-num {rank_class}">{rank_text}</span>'
             f'{trend_html}{spark_hint}'
@@ -3568,14 +3570,14 @@ def render_html_content(
 
     # 处理报告类型显示与悬停说明
     if mode == "current":
-        mode_display = "当前榜单"
-        mode_desc = "仅统计本轮仍在榜的匹配热点与最新抓取数据"
+        mode_display = localize("当前榜单")
+        mode_desc = localize("仅统计本轮仍在榜的匹配热点与最新抓取数据")
     elif mode == "incremental":
-        mode_display = "增量分析"
-        mode_desc = "仅呈现本轮新发现的去重条目，零重复干扰"
+        mode_display = localize("增量分析")
+        mode_desc = localize("仅呈现本轮新发现的去重条目，零重复干扰")
     else:
-        mode_display = "全天汇总"
-        mode_desc = "汇总今日全部批次的匹配热点与新增条目"
+        mode_display = localize("全天汇总")
+        mode_desc = localize("汇总今日全部批次的匹配热点与新增条目")
 
     # 计算各项数据
     hot_news_count = sum(len(stat["titles"]) for stat in report_data["stats"])
@@ -3627,70 +3629,70 @@ def render_html_content(
         ai_include_standalone = getattr(ai_analysis, "include_standalone", False)
 
         ai_parts = [str(hotlist_analyzed)]
-        ai_tip_rows.append(("热榜新闻", f"{hotlist_analyzed} 条", "#818cf8"))
+        ai_tip_rows.append((localize("热榜新闻"), format_article_count(hotlist_analyzed, localize), "#818cf8"))
         if ai_include_rss:
             ai_parts.append(str(rss_analyzed))
-            ai_tip_rows.append(("RSS 订阅", f"{rss_analyzed} 条", "#34d399"))
+            ai_tip_rows.append((localize("RSS 订阅"), format_article_count(rss_analyzed, localize), "#34d399"))
         if (ai_include_web_search and has_web_search) or search_analyzed > 0:
             ai_parts.append(str(search_analyzed))
-            ai_tip_rows.append(("联网搜索", f"{search_analyzed} 条", "#fbbf24"))
+            ai_tip_rows.append((localize("联网搜索"), format_article_count(search_analyzed, localize), "#fbbf24"))
         if ai_include_standalone:
             ai_parts.append(str(standalone_analyzed))
-            ai_tip_rows.append(("独立展示", f"{standalone_analyzed} 条", "#38bdf8"))
+            ai_tip_rows.append((localize("独立展示"), format_article_count(standalone_analyzed, localize), "#38bdf8"))
         ai_total_analyzed = sum(int(p) for p in ai_parts)
         ai_value = " + ".join(ai_parts) if ai_total_analyzed > 0 else "0"
-        ai_tip_badge = f"共 {ai_total_analyzed} 条"
-        ai_tip_foot = "数字依次对应各来源送入 AI 的样本数"
+        ai_tip_badge = f"{localize('共 ')}{format_article_count(ai_total_analyzed, localize)}"
+        ai_tip_foot = localize("数字依次对应各来源送入 AI 的样本数")
     elif ai_analysis:
         if getattr(ai_analysis, "skipped", False):
-            ai_value = "已跳过"
-            ai_tip_rows.append(("状态", "当前调度时段跳过分析", "#94a3b8"))
+            ai_value = localize("已跳过")
+            ai_tip_rows.append((localize("状态"), localize("当前调度时段跳过分析"), "#94a3b8"))
         else:
-            ai_value = "待配置"
-            ai_tip_rows.append(("状态", "未配置模型密钥或调用失败", "#f87171"))
+            ai_value = localize("待配置")
+            ai_tip_rows.append((localize("状态"), localize("未配置模型密钥或调用失败"), "#f87171"))
     else:
-        ai_value = "未启用"
-        ai_tip_rows.append(("状态", "可在 config.yaml 开启 ai_analysis", "#94a3b8"))
+        ai_value = localize("未启用")
+        ai_tip_rows.append((localize("状态"), localize("可在 config.yaml 开启 ai_analysis"), "#94a3b8"))
 
     # 构建公共明细浮层
     mode_tip = _build_metric_tooltip(
-        "报告模式说明",
-        [("当前模式", mode_display, "#818cf8")],
+        localize("报告模式说明"),
+        [(localize("当前模式"), mode_display, "#818cf8")],
         foot=mode_desc,
         align="left",
     )
     time_tip = _build_metric_tooltip(
-        "报告生成时间",
-        [("完整时间", now.strftime("%Y-%m-%d %H:%M"), "#94a3b8")],
-        foot="数据统计截止至此时刻",
+        localize("报告生成时间"),
+        [(localize("完整时间"), now.strftime("%Y-%m-%d %H:%M"), "#94a3b8")],
+        foot=localize("数据统计截止至此时刻"),
     )
 
     hot_hit_rate = f"{(hot_news_count / hotlist_total * 100):.1f}%" if hotlist_total > 0 else "--"
     hotlist_tip_rows = [
-        ("关键词命中", f"{hot_news_count} 条", "#818cf8"),
-        ("抓取总标题", f"{hotlist_total} 条", "#94a3b8"),
-        ("筛选命中率", hot_hit_rate, "#a5b4fc"),
-        ("平台成功数", f"{platform_success} / {platform_total}" if platform_total > 0 else "--", "#34d399" if failed_count == 0 else "#fbbf24"),
+        (localize("关键词命中"), format_article_count(hot_news_count, localize), "#818cf8"),
+        (localize("抓取总标题"), format_article_count(hotlist_total, localize), "#94a3b8"),
+        (localize("筛选命中率"), hot_hit_rate, "#a5b4fc"),
+        (localize("平台成功数"), f"{platform_success} / {platform_total}" if platform_total > 0 else "--", "#34d399" if failed_count == 0 else "#fbbf24"),
     ]
     rss_hit_rate = f"{(rss_matched / rss_total * 100):.1f}%" if rss_total > 0 else "--"
     rss_tip_rows = (
         [
-            ("筛选命中", f"{rss_matched} 条", "#34d399"),
-            ("新鲜度保留", f"{rss_total} 条", "#94a3b8"),
-            ("筛选命中率", rss_hit_rate, "#6ee7b7"),
-            ("订阅源状态", f"{rss_source_success} / {rss_source_total}", "#34d399" if rss_source_failed == 0 else "#fbbf24"),
+            (localize("筛选命中"), format_article_count(rss_matched, localize), "#34d399"),
+            (localize("新鲜度保留"), format_article_count(rss_total, localize), "#94a3b8"),
+            (localize("筛选命中率"), rss_hit_rate, "#6ee7b7"),
+            (localize("订阅源状态"), f"{rss_source_success} / {rss_source_total}", "#34d399" if rss_source_failed == 0 else "#fbbf24"),
         ]
         if rss_source_total > 0
-        else [("当前状态", "未启用 RSS 订阅源", "#94a3b8")]
+        else [(localize("当前状态"), localize("未启用 RSS 订阅源"), "#94a3b8")]
     )
     search_tip_rows = [
-        ("精选入榜", f"{search_matched} 条", "#fbbf24"),
+        (localize("精选入榜"), format_article_count(search_matched, localize), "#fbbf24"),
     ]
     if search_total_candidates > search_matched:
-        search_tip_rows.append(("质量漏斗前候选", f"{search_total_candidates} 条", "#94a3b8"))
-    search_tip_rows.append(("本轮新增发现", f"{search_new_count} 条", "#fb7185"))
+        search_tip_rows.append((localize("质量漏斗前候选"), format_article_count(search_total_candidates, localize), "#94a3b8"))
+    search_tip_rows.append((localize("本轮新增发现"), format_article_count(search_new_count, localize), "#fb7185"))
     search_tip_rows.append(
-        ("搜索主题状态", f"{search_topic_success} / {search_topic_total}", "#34d399" if search_topic_failed == 0 else "#fbbf24")
+        (localize("搜索主题状态"), f"{search_topic_success} / {search_topic_total}", "#34d399" if search_topic_failed == 0 else "#fbbf24")
     )
 
     if has_web_search:
@@ -3702,74 +3704,74 @@ def render_html_content(
             else "0"
         )
         new_tip = _build_metric_tooltip(
-            "新增条目构成",
+            localize("新增条目构成"),
             [
-                ("热榜新增", f"{new_count} 条", "#818cf8"),
-                ("RSS 新增", f"{rss_new_count} 条", "#34d399"),
-                ("联网搜索新增", f"{search_new_count} 条", "#fbbf24"),
+                (localize("热榜新增"), format_article_count(new_count, localize), "#818cf8"),
+                (localize("RSS 新增"), format_article_count(rss_new_count, localize), "#34d399"),
+                (localize("联网搜索新增"), format_article_count(search_new_count, localize), "#fbbf24"),
             ],
-            badge=f"共 {total_new} 条",
-            foot="按 热榜 + RSS + 联网搜索 顺序统计",
+            badge=f"{localize('共 ')}{format_article_count(total_new, localize)}",
+            foot=localize("按 热榜 + RSS + 联网搜索 顺序统计"),
         )
         ai_tip = _build_metric_tooltip(
-            "AI 分析样本构成",
+            localize("AI 分析样本构成"),
             ai_tip_rows,
             badge=ai_tip_badge,
             foot=ai_tip_foot,
-            action_hint="点击查看 AI 研判" if (ai_analysis and getattr(ai_analysis, "success", False)) else "",
+            action_hint=localize("点击查看 AI 研判") if (ai_analysis and getattr(ai_analysis, "success", False)) else "",
             align="right",
         )
         ai_click_attr = ' data-jump-region="ai_analysis" style="cursor:pointer;"' if (ai_analysis and getattr(ai_analysis, "success", False)) else ""
 
         html += f"""
                     <div class="info-item metric-interactive" tabindex="0">
-                        <span class="info-label">报告类型</span>
+                        <span class="info-label">{localize('报告类型')}</span>
                         <span class="info-value">{mode_display}</span>
                         {mode_tip}
                     </div>
                     <div class="info-item metric-interactive" tabindex="0">
-                        <span class="info-label">生成时间</span>
-                        <span class="info-value">{now.strftime("%m-%d %H:%M")}</span>
+                        <span class="info-label">{localize('生成时间')}</span>
+                        <span class="info-value">{now.strftime(localize("%m-%d %H:%M"))}</span>
                         {time_tip}
                     </div>
                     <div class="info-item metric-interactive" tabindex="0">
-                        <span class="info-label">新增条目</span>
+                        <span class="info-label">{localize('新增条目')}</span>
                         <span class="info-value"><span class="metric-value-hint">{new_value}</span></span>
                         {new_tip}
                     </div>
                     <div class="info-item metric-interactive" tabindex="0"{ai_click_attr}>
-                        <span class="info-label">AI 分析</span>
+                        <span class="info-label">{localize('AI 分析')}</span>
                         <span class="info-value"><span class="metric-value-hint">{ai_value}</span></span>
                         {ai_tip}
                     </div>
                 </div>"""
 
-        platform_str = f"平台 {platform_success}/{platform_total}" if platform_total > 0 else "平台 --"
+        platform_str = f"{localize('平台 ')}{platform_success}/{platform_total}" if platform_total > 0 else localize("平台 --")
         hotlist_main_val = f"{hot_news_count} / {hotlist_total}"
         if rss_source_total > 0:
             rss_main_val = f"{rss_matched} / {rss_total}"
-            rss_sub_val = f"源 {rss_source_success}/{rss_source_total}"
+            rss_sub_val = f"{localize('源 ')}{rss_source_success}/{rss_source_total}"
         else:
-            rss_main_val = "未启用"
+            rss_main_val = localize("未启用")
             rss_sub_val = "--"
-        search_main_val = f"{search_matched} 条"
-        search_sub_val = f"主题 {search_topic_success}/{search_topic_total}"
+        search_main_val = format_article_count(search_matched, localize)
+        search_sub_val = f"{localize('主题 ')}{search_topic_success}/{search_topic_total}"
 
         hotlist_card_tip = _build_metric_tooltip(
-            "热榜数据源统计",
+            localize("热榜数据源统计"),
             hotlist_tip_rows,
-            action_hint="点击聚焦热榜区域" if hot_news_count > 0 else "",
+            action_hint=localize("点击聚焦热榜区域") if hot_news_count > 0 else "",
             align="left",
         )
         rss_card_tip = _build_metric_tooltip(
-            "RSS 订阅源统计",
+            localize("RSS 订阅源统计"),
             rss_tip_rows,
-            action_hint="点击聚焦 RSS 区域" if rss_items else "",
+            action_hint=localize("点击聚焦 RSS 区域") if rss_items else "",
         )
         search_card_tip = _build_metric_tooltip(
-            "联网搜索统计",
+            localize("联网搜索统计"),
             search_tip_rows,
-            action_hint="点击聚焦联网搜索区域" if search_items else "",
+            action_hint=localize("点击聚焦联网搜索区域") if search_items else "",
             align="right",
         )
 
@@ -3781,7 +3783,7 @@ def render_html_content(
                 <div class="header-sources-bar">
                     <div class="header-source-card">
                         <div class="source-card-inner metric-clickable" tabindex="0"{hot_jump}>
-                            <span class="source-card-label"><span class="source-card-dot dot-hotlist"></span><!--EMAIL_STRIP_START-->{_UI_ICONS["hotlist"]}<!--EMAIL_STRIP_END-->热榜命中</span>
+                            <span class="source-card-label"><span class="source-card-dot dot-hotlist"></span><!--EMAIL_STRIP_START-->{_UI_ICONS["hotlist"]}<!--EMAIL_STRIP_END-->{localize('热榜命中')}</span>
                             <span class="source-card-value"><span class="metric-value-hint">{hotlist_main_val}</span></span>
                             <span class="source-card-sub">{platform_str}</span>
                             {hotlist_card_tip}
@@ -3789,7 +3791,7 @@ def render_html_content(
                     </div>
                     <div class="header-source-card">
                         <div class="source-card-inner metric-clickable" tabindex="0"{rss_jump}>
-                            <span class="source-card-label"><span class="source-card-dot dot-rss"></span><!--EMAIL_STRIP_START-->{_UI_ICONS["rss"]}<!--EMAIL_STRIP_END-->RSS 命中</span>
+                            <span class="source-card-label"><span class="source-card-dot dot-rss"></span><!--EMAIL_STRIP_START-->{_UI_ICONS["rss"]}<!--EMAIL_STRIP_END-->{localize('RSS 命中')}</span>
                             <span class="source-card-value"><span class="metric-value-hint">{rss_main_val}</span></span>
                             <span class="source-card-sub">{rss_sub_val}</span>
                             {rss_card_tip}
@@ -3797,7 +3799,7 @@ def render_html_content(
                     </div>
                     <div class="header-source-card">
                         <div class="source-card-inner metric-clickable" tabindex="0"{search_jump}>
-                            <span class="source-card-label"><span class="source-card-dot dot-search"></span><!--EMAIL_STRIP_START-->{_UI_ICONS["web_search"]}<!--EMAIL_STRIP_END-->联网搜索</span>
+                            <span class="source-card-label"><span class="source-card-dot dot-search"></span><!--EMAIL_STRIP_START-->{_UI_ICONS["web_search"]}<!--EMAIL_STRIP_END-->{localize('联网搜索')}</span>
                             <span class="source-card-value"><span class="metric-value-hint">{search_main_val}</span></span>
                             <span class="source-card-sub">{search_sub_val}</span>
                             {search_card_tip}
@@ -3810,28 +3812,28 @@ def render_html_content(
         total_new = new_count + rss_new_count
         new_value = f"{new_count} + {rss_new_count}" if total_new > 0 else "0"
         new_tip_8 = _build_metric_tooltip(
-            "新增热点构成",
+            localize("新增热点构成"),
             [
-                ("热榜新增", f"{new_count} 条", "#818cf8"),
-                ("RSS 新增", f"{rss_new_count} 条", "#34d399"),
+                (localize("热榜新增"), format_article_count(new_count, localize), "#818cf8"),
+                (localize("RSS 新增"), format_article_count(rss_new_count, localize), "#34d399"),
             ],
-            badge=f"共 {total_new} 条",
-            foot="按 热榜 + RSS 顺序统计",
+            badge=f"{localize('共 ')}{format_article_count(total_new, localize)}",
+            foot=localize("按 热榜 + RSS 顺序统计"),
         )
         ai_tip_8 = _build_metric_tooltip(
-            "AI 分析样本构成",
+            localize("AI 分析样本构成"),
             ai_tip_rows,
             badge=ai_tip_badge,
             foot=ai_tip_foot,
             align="right",
         )
-        hotlist_tip_8 = _build_metric_tooltip("热榜数据源统计", hotlist_tip_rows)
-        rss_tip_8 = _build_metric_tooltip("RSS 订阅源统计", rss_tip_rows, align="right")
+        hotlist_tip_8 = _build_metric_tooltip(localize("热榜数据源统计"), hotlist_tip_rows)
+        rss_tip_8 = _build_metric_tooltip(localize("RSS 订阅源统计"), rss_tip_rows, align="right")
 
         # 1. 报告类型
         html += f"""
                     <div class="info-item metric-interactive" tabindex="0">
-                        <span class="info-label">报告类型</span>
+                        <span class="info-label">{localize('报告类型')}</span>
                         <span class="info-value"><span class="metric-value-hint">{mode_display}</span></span>
                         {mode_tip}
                     </div>"""
@@ -3839,15 +3841,15 @@ def render_html_content(
         # 2. 生成时间
         html += f"""
                     <div class="info-item metric-interactive" tabindex="0">
-                        <span class="info-label">生成时间</span>
-                        <span class="info-value"><span class="metric-value-hint">{now.strftime("%m-%d %H:%M")}</span></span>
+                        <span class="info-label">{localize('生成时间')}</span>
+                        <span class="info-value"><span class="metric-value-hint">{now.strftime(localize("%m-%d %H:%M"))}</span></span>
                         {time_tip}
                     </div>"""
 
         # 3. 热榜命中
         html += f"""
                     <div class="info-item metric-interactive" tabindex="0">
-                        <span class="info-label">热榜命中</span>
+                        <span class="info-label">{localize('热榜命中')}</span>
                         <span class="info-value"><span class="metric-value-hint">{hot_news_count} / {hotlist_total}</span></span>
                         {hotlist_tip_8}
                     </div>"""
@@ -3856,10 +3858,10 @@ def render_html_content(
         if rss_source_total > 0:
             rss_value = f"{rss_matched} / {rss_total}"
         else:
-            rss_value = "未启用"
+            rss_value = localize("未启用")
         html += f"""
                     <div class="info-item metric-interactive" tabindex="0">
-                        <span class="info-label">RSS 命中</span>
+                        <span class="info-label">{localize('RSS 命中')}</span>
                         <span class="info-value"><span class="metric-value-hint">{rss_value}</span></span>
                         {rss_tip_8}
                     </div>"""
@@ -3871,7 +3873,7 @@ def render_html_content(
             platform_value = "--"
         html += f"""
                     <div class="info-item">
-                        <span class="info-label">热榜平台</span>
+                        <span class="info-label">{localize('热榜平台')}</span>
                         <span class="info-value">{platform_value}</span>
                     </div>"""
 
@@ -3882,14 +3884,14 @@ def render_html_content(
             rss_source_value = "--"
         html += f"""
                     <div class="info-item">
-                        <span class="info-label">RSS 源</span>
+                        <span class="info-label">{localize('RSS 源')}</span>
                         <span class="info-value">{rss_source_value}</span>
                     </div>"""
 
         # 7. 新增热点（热榜新增 + RSS 新增）
         html += f"""
                     <div class="info-item metric-interactive" tabindex="0">
-                        <span class="info-label">新增热点</span>
+                        <span class="info-label">{localize('新增热点')}</span>
                         <span class="info-value"><span class="metric-value-hint">{new_value}</span></span>
                         {new_tip_8}
                     </div>"""
@@ -3897,7 +3899,7 @@ def render_html_content(
         # 8. AI 分析
         html += f"""
                     <div class="info-item metric-interactive" tabindex="0">
-                        <span class="info-label">AI 分析</span>
+                        <span class="info-label">{localize('AI 分析')}</span>
                         <span class="info-value"><span class="metric-value-hint">{ai_value}</span></span>
                         {ai_tip_8}
                     </div>"""
@@ -3906,7 +3908,7 @@ def render_html_content(
                 </div>
             </div>"""
 
-    search_placeholder = "搜索新闻标题或摘要..." if has_web_search else "搜索新闻标题..."
+    search_placeholder = localize("搜索新闻标题或摘要...") if has_web_search else localize("搜索新闻标题...")
     html += f"""
 
             <div class="content">
@@ -3915,7 +3917,7 @@ def render_html_content(
                         <svg class="search-box-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14"/></svg>
                         <input type="text" class="search-input" placeholder="{search_placeholder}" oninput="handleSearch(this.value)">
                         <span class="search-kbd" aria-hidden="true">/</span>
-                        <button type="button" class="search-clear-btn" onclick="clearSearchInput()" title="清空搜索" aria-label="清空搜索">
+                        <button type="button" class="search-clear-btn" onclick="clearSearchInput()" title="{localize('清空搜索')}" aria-label="{localize('清空搜索')}">
                             <svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 4l8 8M12 4l-8 8"/></svg>
                         </button>
                     </div>
@@ -3926,7 +3928,7 @@ def render_html_content(
     if report_data["failed_ids"]:
         error_html += f"""
                 <div class="error-section">
-                    <div class="error-title"><!--EMAIL_STRIP_START-->{_UI_ICONS["warning"]}<!--EMAIL_STRIP_END-->请求失败的平台</div>
+                    <div class="error-title"><!--EMAIL_STRIP_START-->{_UI_ICONS["warning"]}<!--EMAIL_STRIP_END-->{localize('请求失败的平台')}</div>
                     <ul class="error-list">"""
         for id_value in report_data["failed_ids"]:
             error_html += f'<li class="error-item">{html_escape(id_value)}</li>'
@@ -3943,7 +3945,7 @@ def render_html_content(
         # 生成 Tab 栏 HTML（仅浏览器交互用，邮件自动剔除）
         total_news_count = sum(s["count"] for s in report_data["stats"])
         tab_bar_html = '<!--EMAIL_STRIP_START--><div class="tab-bar-wrapper"><div class="tab-bar">'
-        tab_bar_html += f'<button class="tab-btn" data-tab-index="all">全部<span class="tab-count">{total_news_count}</span></button>'
+        tab_bar_html += f'<button class="tab-btn" data-tab-index="all">{localize('全部')}<span class="tab-count">{total_news_count}</span></button>'
         for tab_i, tab_stat in enumerate(report_data["stats"]):
             escaped_tab_word = html_escape(tab_stat["word"])
             tab_count = tab_stat["count"]
@@ -3968,7 +3970,7 @@ def render_html_content(
                     <div class="word-header">
                         <div class="word-info">
                             <div class="word-name">{escaped_word}</div>
-                            <div class="word-count {count_class}">{count} 条</div>
+                            <div class="word-count {count_class}">{format_article_count(count, localize)}</div>
                         </div>
                         <div class="word-index"><!--EMAIL_STRIP_START--><span class="collapse-icon">{_UI_ICONS["chevron"]}</span><!--EMAIL_STRIP_END-->{i}/{total_count}</div>
                     </div>"""
@@ -4021,7 +4023,7 @@ def render_html_content(
                 # 处理出现次数
                 count_info = title_data.get("count", 1)
                 if count_info > 1:
-                    stats_html += f'<span class="count-info">{count_info}次</span>'
+                    stats_html += f'<span class="count-info">{count_info}{localize('次</span>')}'
 
                 stats_html += """
                             </div>
@@ -4059,9 +4061,9 @@ def render_html_content(
                     <div class="new-section-header">
                         <div class="section-heading-left">
                             <!--EMAIL_STRIP_START--><span class="section-icon-badge badge-new-sec">{_UI_ICONS["new_items"]}</span><!--EMAIL_STRIP_END-->
-                            <div class="new-section-title">本次新增热点</div>
+                            <div class="new-section-title">{localize('本次新增热点')}</div>
                         </div>
-                        <div class="section-count-pill">共 {report_data['total_new_count']} 条</div>
+                        <div class="section-count-pill">{localize('共 ')}{format_article_count(report_data['total_new_count'], localize)}</div>
                     </div>
                     <div class="new-sources-grid">"""
 
@@ -4071,7 +4073,7 @@ def render_html_content(
 
             new_titles_html += f"""
                     <div class="new-source-group">
-                        <div class="new-source-title"><span class="new-source-title-left"><span class="group-dot dot-new"></span><span>{escaped_source}</span></span><span class="new-source-count">{titles_count} 条</span></div>"""
+                        <div class="new-source-title"><span class="new-source-title-left"><span class="group-dot dot-new"></span><span>{escaped_source}</span></span><span class="new-source-count">{format_article_count(titles_count, localize)}</span></div>"""
 
             # 为新增新闻也添加序号
             for idx, title_data in enumerate(source_data["titles"], 1):
@@ -4123,7 +4125,7 @@ def render_html_content(
                 </div>"""
 
     # 生成 RSS 统计内容
-    def render_rss_stats_html(stats: List[Dict], title: str = "RSS 订阅更新") -> str:
+    def render_rss_stats_html(stats: List[Dict], title: str = localize("RSS 订阅更新")) -> str:
         """渲染 RSS 统计区块 HTML
 
         Args:
@@ -4163,7 +4165,7 @@ def render_html_content(
                             <!--EMAIL_STRIP_START--><span class="section-icon-badge badge-rss">{_UI_ICONS["rss"]}</span><!--EMAIL_STRIP_END-->
                             <div class="rss-section-title">{title}</div>
                         </div>
-                        <div class="rss-section-count">{total_count} 条</div>
+                        <div class="rss-section-count">{format_article_count(total_count, localize)}</div>
                     </div>
                     <div class="rss-feeds-grid">"""
 
@@ -4180,7 +4182,7 @@ def render_html_content(
                     <div class="feed-group">
                         <div class="feed-header">
                             <div class="feed-name-wrap"><span class="group-dot dot-rss"></span><div class="feed-name">{html_escape(keyword)}</div></div>
-                            <div class="feed-count">{keyword_count} 条</div>
+                            <div class="feed-count">{format_article_count(keyword_count, localize)}</div>
                         </div>"""
 
             for title_data in titles:
@@ -4202,14 +4204,14 @@ def render_html_content(
                     rss_html += f'<span class="rss-time">{html_escape(time_display)}</span>'
 
                 if is_new:
-                    rss_html += '<span class="badge-new">NEW</span>'
+                    rss_html += localize('<span class="badge-new">NEW</span>')
 
                 rss_html += """</div>"""
 
                 if url:
                     rss_html += (
                         f'<!--EMAIL_STRIP_START--><div class="card-meta-actions">'
-                        f'<button type="button" class="card-copy-btn" title="复制标题和链接" aria-label="复制标题和链接">{_UI_ICONS["copy"]}</button>'
+                        f'<button type="button" class="card-copy-btn" title="{localize('复制标题和链接')}" aria-label="{localize('复制标题和链接')}">{_UI_ICONS["copy"]}</button>'
                         f'<span class="card-ext-icon" aria-hidden="true">{_UI_ICONS["ext_link"]}</span>'
                         f'</div><!--EMAIL_STRIP_END-->'
                     )
@@ -4313,9 +4315,9 @@ def render_html_content(
                     <div class="standalone-section-header">
                         <div class="section-heading-left">
                             <!--EMAIL_STRIP_START--><span class="section-icon-badge badge-standalone">{_UI_ICONS["standalone"]}</span><!--EMAIL_STRIP_END-->
-                            <div class="standalone-section-title">独立展示区</div>
+                            <div class="standalone-section-title">{localize('独立展示区')}</div>
                         </div>
-                        <div class="standalone-section-count">{total_count} 条</div>
+                        <div class="standalone-section-count">{format_article_count(total_count, localize)}</div>
                     </div>"""
 
         # 生成 tab 栏（2+ 分组时，仅浏览器宽屏显示，邮件自动剔除）
@@ -4327,7 +4329,7 @@ def render_html_content(
                 standalone_html += f"""
                         <button class="tab-btn{active}" data-standalone-tab="{idx}">{html_escape(g["name"])}<span class="tab-count">{g["count"]}</span></button>"""
             standalone_html += f"""
-                        <button class="tab-btn" data-standalone-tab="all">全部<span class="tab-count">{total_count}</span></button>
+                        <button class="tab-btn" data-standalone-tab="all">{localize('全部')}<span class="tab-count">{total_count}</span></button>
                     </div><!--EMAIL_STRIP_END-->"""
 
         standalone_html += """
@@ -4344,8 +4346,8 @@ def render_html_content(
             standalone_html += f"""
                     <div class="standalone-group" data-standalone-tab="{group_idx}">
                         <div class="standalone-header">
-                            <div class="standalone-name-wrap"><span class="group-dot dot-standalone"></span><div class="standalone-name">{html_escape(platform_name)}</div><span class="standalone-type-pill">热榜</span></div>
-                            <div class="standalone-count">{len(items)} 条</div>
+                            <div class="standalone-name-wrap"><span class="group-dot dot-standalone"></span><div class="standalone-name">{html_escape(platform_name)}</div><span class="standalone-type-pill">{localize('热榜')}</span></div>
+                            <div class="standalone-count">{format_article_count(len(items), localize)}</div>
                         </div>"""
 
             # 渲染每个条目（复用 news-item 结构）
@@ -4392,7 +4394,7 @@ def render_html_content(
 
                 # 出现次数（复用 count-info 样式）
                 if count > 1:
-                    standalone_html += f'<span class="count-info">{count}次</span>'
+                    standalone_html += f'<span class="count-info">{count}{localize('次</span>')}'
 
                 standalone_html += """
                                 </div>
@@ -4426,7 +4428,7 @@ def render_html_content(
                     <div class="standalone-group" data-standalone-tab="{group_idx}">
                         <div class="standalone-header">
                             <div class="standalone-name-wrap"><span class="group-dot dot-rss"></span><div class="standalone-name">{html_escape(feed_name)}</div><span class="standalone-type-pill">RSS</span></div>
-                            <div class="standalone-count">{len(items)} 条</div>
+                            <div class="standalone-count">{format_article_count(len(items), localize)}</div>
                         </div>"""
 
             for j, item in enumerate(items, 1):
@@ -4511,7 +4513,7 @@ def render_html_content(
         return _PROVIDER_DISPLAY.get(cleaned.lower(), cleaned)
 
     def render_search_stats_html(
-        stats: List[Dict], title: str = "联网搜索", enable_tabs: bool = True
+        stats: List[Dict], title: str = localize("联网搜索"), enable_tabs: bool = True
     ) -> str:
         """渲染联网搜索统计区块 HTML（琥珀橙色系）"""
         if not stats:
@@ -4529,7 +4531,7 @@ def render_html_content(
                             <!--EMAIL_STRIP_START--><span class="section-icon-badge badge-search">{_UI_ICONS["web_search"]}</span><!--EMAIL_STRIP_END-->
                             <div class="search-section-title">{html_escape(title)}</div>
                         </div>
-                        <div class="search-section-count">{total_count} 条</div>
+                        <div class="search-section-count">{format_article_count(total_count, localize)}</div>
                     </div>"""
 
         # 当有 >= 2 个主题时，宽屏提供主题 Tab 栏（含「全部」Tab；仅浏览器交互用，邮件自动剔除）
@@ -4537,9 +4539,9 @@ def render_html_content(
             search_html += f"""
                     <!--EMAIL_STRIP_START--><div class="search-tab-bar-wrapper">
                         <div class="tab-bar search-tab-bar">
-                            <button class="tab-btn active" data-search-tab="all">全部<span class="tab-count">{total_count}</span></button>"""
+                            <button class="tab-btn active" data-search-tab="all">{localize('全部')}<span class="tab-count">{total_count}</span></button>"""
             for t_idx, topic in enumerate(valid_topics):
-                t_name = topic.get("word") or topic.get("query") or topic.get("topic_id") or f"主题 {t_idx + 1}"
+                t_name = topic.get("word") or topic.get("query") or topic.get("topic_id") or f"{localize('主题 ')}{t_idx + 1}"
                 t_cnt = len(topic.get("titles", []))
                 search_html += f"""
                             <button class="tab-btn" data-search-tab="{t_idx}">{html_escape(t_name)}<span class="tab-count">{t_cnt}</span></button>"""
@@ -4552,7 +4554,7 @@ def render_html_content(
                     <div class="{grid_class}">"""
 
         for t_idx, topic in enumerate(valid_topics):
-            topic_name = topic.get("word") or topic.get("query") or topic.get("topic_id") or f"主题 {t_idx + 1}"
+            topic_name = topic.get("word") or topic.get("query") or topic.get("topic_id") or f"{localize('主题 ')}{t_idx + 1}"
             titles = topic.get("titles", [])
             topic_count = len(titles)
             query_text = (topic.get("query") or "").strip()
@@ -4573,13 +4575,13 @@ def render_html_content(
 
             search_html += f"""
                                 </div>
-                                <div class="search-topic-count"><!--EMAIL_STRIP_START--><span class="collapse-icon">{_UI_ICONS["chevron"]}</span><!--EMAIL_STRIP_END-->{topic_count} 条</div>
+                                <div class="search-topic-count"><!--EMAIL_STRIP_START--><span class="collapse-icon">{_UI_ICONS["chevron"]}</span><!--EMAIL_STRIP_END-->{format_article_count(topic_count, localize)}</div>
                             </div>"""
 
             if query_text:
                 escaped_q = html_escape(query_text)
                 search_html += f"""
-                            <div class="search-query-hint" data-copy-query="{escaped_q}" title="点击复制搜索词"><!--EMAIL_STRIP_START-->{_UI_ICONS["query_mini"]}<!--EMAIL_STRIP_END--><span>搜索词：{escaped_q}</span></div>"""
+                            <div class="search-query-hint" data-copy-query="{escaped_q}" title="{localize('点击复制搜索词')}"><!--EMAIL_STRIP_START-->{_UI_ICONS["query_mini"]}<!--EMAIL_STRIP_END--><span>{localize('搜索词：')}{escaped_q}</span></div>"""
 
             search_html += """
                         </div>"""
@@ -4618,11 +4620,11 @@ def render_html_content(
                     if source_name:
                         search_html += f'<span class="search-site">{html_escape(source_name)}</span>'
                     if authority >= 3:
-                        search_html += f'<span class="badge-authority"><!--EMAIL_STRIP_START-->{_UI_ICONS["shield"]}<!--EMAIL_STRIP_END-->权威</span>'
+                        search_html += f'<span class="badge-authority"><!--EMAIL_STRIP_START-->{_UI_ICONS["shield"]}<!--EMAIL_STRIP_END-->{localize('权威')}</span>'
                     if time_display:
                         search_html += f'<span class="search-time">{html_escape(time_display)}</span>'
                     if is_new:
-                        search_html += '<span class="badge-new">NEW</span>'
+                        search_html += localize('<span class="badge-new">NEW</span>')
                     search_html += """</div>"""
                     if url:
                         search_html += f'<!--EMAIL_STRIP_START--><span class="card-ext-icon" aria-hidden="true">{_UI_ICONS["ext_link"]}</span><!--EMAIL_STRIP_END-->'
@@ -4657,12 +4659,12 @@ def render_html_content(
         return search_html
 
     # 生成 RSS 统计和新增 HTML
-    rss_stats_html = render_rss_stats_html(rss_items, "RSS 订阅更新") if rss_items else ""
-    rss_new_html = render_rss_stats_html(rss_new_items, "RSS 新增更新") if rss_new_items else ""
+    rss_stats_html = render_rss_stats_html(rss_items, localize("RSS 订阅更新")) if rss_items else ""
+    rss_new_html = render_rss_stats_html(rss_new_items, localize("RSS 新增更新")) if rss_new_items else ""
 
     # 生成联网搜索统计和新增 HTML
-    search_stats_html = render_search_stats_html(search_items, "联网搜索", enable_tabs=True) if search_items else ""
-    search_new_html = render_search_stats_html(search_new_items, "联网搜索新增", enable_tabs=False) if search_new_items else ""
+    search_stats_html = render_search_stats_html(search_items, localize("联网搜索"), enable_tabs=True) if search_items else ""
+    search_new_html = render_search_stats_html(search_new_items, localize("联网搜索新增"), enable_tabs=False) if search_new_items else ""
 
     # 生成独立展示区 HTML
     standalone_html = render_standalone_html(standalone_data)
@@ -4694,12 +4696,12 @@ def render_html_content(
     ) if standalone_data else 0
 
     region_nav_meta = {
-        "hotlist": ("热榜", hot_news_count),
+        "hotlist": (localize("热榜"), hot_news_count),
         "rss": ("RSS", rss_render_count),
-        "web_search": ("联网搜索", search_render_count),
-        "new_items": ("新增", new_render_count),
-        "standalone": ("独立展示", standalone_render_count),
-        "ai_analysis": ("AI 分析", None),
+        "web_search": (localize("联网搜索"), search_render_count),
+        "new_items": (localize("新增"), new_render_count),
+        "standalone": (localize("独立展示"), standalone_render_count),
+        "ai_analysis": (localize("AI 分析"), None),
     }
 
     rendered_nav_regions = []
@@ -4716,10 +4718,10 @@ def render_html_content(
 
     if len(rendered_nav_regions) >= 2:
         html += f"""
-                <!--EMAIL_STRIP_START--><div class="section-nav-bar" role="tablist" aria-label="区域快捷切换">
+                <!--EMAIL_STRIP_START--><div class="section-nav-bar" role="tablist" aria-label="{localize('区域快捷切换')}">
                     <div class="section-nav-track">
                         <div class="section-nav-indicator" aria-hidden="true"></div>
-                        <button class="section-nav-btn active" data-region-target="all">{_UI_ICONS["all"]}<span>全部视图</span></button>"""
+                        <button class="section-nav-btn active" data-region-target="all">{_UI_ICONS["all"]}<span>{localize('全部视图')}</span></button>"""
         for reg_key, reg_title, reg_count in rendered_nav_regions:
             icon_svg = _UI_ICONS.get(reg_key, "")
             count_pill = f'<span class="nav-pill-count">{reg_count}</span>' if reg_count is not None else ""
@@ -4746,7 +4748,7 @@ def render_html_content(
             )
         html += (
             '\n                <!--EMAIL_TOC_START:<div class="email-toc">'
-            '<span class="email-toc-label">本期内容：</span>'
+            + localize('<span class="email-toc-label">本期内容：</span>')
             + "".join(toc_links)
             + "</div>:EMAIL_TOC_END-->"
         )
@@ -4804,7 +4806,7 @@ def render_html_content(
             html += content
             has_previous_content = True
 
-    html += """
+    html += localize("""
             </div>
 
             <div class="footer">
@@ -4812,16 +4814,16 @@ def render_html_content(
                     由 <span class="project-name">TrendRadar</span> 生成 ·
                     <a href="https://github.com/sansan0/TrendRadar" target="_blank" class="footer-link">
                         GitHub 开源项目
-                    </a>"""
+                    </a>""")
 
     if update_info:
         html += f"""
                     <br>
                     <span style="color: #ea580c; font-weight: 500;">
-                        发现新版本 {update_info['remote_version']}，当前版本 {update_info['current_version']}
+                        {localize('发现新版本 ')}{update_info['remote_version']}{localize('，当前版本 ')}{update_info['current_version']}
                     </span>"""
 
-    html += """
+    html += localize("""
                 </div>
             </div>
         </div>
@@ -6782,6 +6784,6 @@ def render_html_content(
         <!--EMAIL_STRIP_END-->
     </body>
     </html>
-    """
+    """)
 
     return html

@@ -1,0 +1,5 @@
+# Match every headline from the selected European feeds.
+[WORD_GROUPS]
+
+[Todas las noticias]
+/.+/
