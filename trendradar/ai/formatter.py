@@ -342,6 +342,13 @@ def render_ai_analysis_html_rich(result: AIAnalysisResult) -> str:
                         <div class="ai-block-content">{content_html}</div>
                     </div>"""
 
+    generated_at_html = ""
+    if result.generated_at is not None:
+        timestamp = _escape_html(result.generated_at.isoformat(timespec="seconds"))
+        label = localize("分析生成时间")
+        date_text = _escape_html(result.generated_at.strftime("%d/%m/%Y %H:%M %Z"))
+        generated_at_html = f'<p><small>{label} <time datetime="{timestamp}">{date_text}</time></small></p>'
+
     ai_html = f"""
                 <div class="ai-section">
                     <div class="ai-section-header">
@@ -352,7 +359,7 @@ def render_ai_analysis_html_rich(result: AIAnalysisResult) -> str:
                         </div>
                         <!--EMAIL_STRIP_START--><button type="button" class="ai-copy-all-btn" title="{localize('复制全部 AI 研判内容')}">{_COPY_ICON_SVG}<span>{localize('复制全文')}</span></button><!--EMAIL_STRIP_END-->
                     </div>
-                    <div class="ai-blocks-grid">"""
+                    {generated_at_html}<div class="ai-blocks-grid">"""
 
     if result.core_trends:
         content = _format_list_content(result.core_trends)

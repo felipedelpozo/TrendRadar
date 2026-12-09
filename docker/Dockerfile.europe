@@ -5,4 +5,5 @@ COPY config/europe/ /app/config/
 COPY config/timeline.en.yaml /app/config/timeline.yaml
 
 ENV TZ=Europe/Madrid \
-    TREND_RADAR_REPORT_LANG=es
+    TREND_RADAR_REPORT_LANG=es \
+    TREND_RADAR_AI_SNAPSHOT=/app/output/ai-analysis.json

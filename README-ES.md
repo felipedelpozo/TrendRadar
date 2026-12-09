@@ -13,4 +13,6 @@ docker run --rm -e RUN_MODE=once -v trendradar-europe-output:/app/output trendra
 
 Para el modo programado, configura `RUN_MODE=cron`, `IMMEDIATE_RUN=true` y `CRON_SCHEDULE`. Mantén `/app/output` en un volumen persistente. El servidor interno de TrendRadar sirve todo ese directorio: si publicas un informe, limita el proxy a `/index.html`.
 
+El perfil europeo puede mostrar un resumen editorial ya generado. El contenedor lee `/app/output/ai-analysis.json` con `generated_at` (ISO 8601 con zona horaria), `rss_analyzed` y los textos de análisis. El informe indica la fecha del resumen. Mostrarlo no requiere credenciales en el contenedor ni activa el análisis en las ejecuciones programadas.
+
 TrendRadar se distribuye bajo la [GPL-3.0](LICENSE).

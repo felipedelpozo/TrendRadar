@@ -20,6 +20,7 @@ from trendradar.crawler import DataFetcher
 from trendradar.storage import convert_crawl_results_to_news_data
 from trendradar.utils.time import DEFAULT_TIMEZONE, is_within_days, calculate_days_old, format_iso_time_friendly
 from trendradar.ai import AIAnalyzer, AIAnalysisResult
+from trendradar.ai.snapshot import load_ai_snapshot
 from trendradar.core.scheduler import ResolvedSchedule
 from trendradar.commands import check_all_versions, run_doctor, run_test_notification, handle_status_commands
 from trendradar.commands.version import _fetch_remote_version, _parse_version
@@ -788,7 +789,12 @@ class NewsAnalyzer:
         if self.ctx.config["STORAGE"]["FORMATS"]["HTML"]:
             display_regions = self.ctx.config.get("DISPLAY", {}).get("REGIONS", {})
             html_standalone = standalone_data if display_regions.get("STANDALONE", False) else None
-            html_ai = ai_result if display_regions.get("AI_ANALYSIS", True) else None
+            html_ai = None
+            if display_regions.get("AI_ANALYSIS", True):
+                html_ai = ai_result
+                snapshot_path = os.environ.get("TREND_RADAR_AI_SNAPSHOT")
+                if snapshot_path and (html_ai is None or not html_ai.success):
+                    html_ai = load_ai_snapshot(snapshot_path) or html_ai
             html_search = search_items if display_regions.get("WEB_SEARCH", True) else None
             html_search_new = search_new_items if (display_regions.get("WEB_SEARCH", True) and display_regions.get("NEW_ITEMS", True)) else None
             html_file = self.ctx.generate_html(

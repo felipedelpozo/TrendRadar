@@ -8,6 +8,7 @@ AI 分析器模块
 
 import json
 from dataclasses import dataclass, field
+from datetime import datetime
 from typing import Any, Callable, Dict, List, NamedTuple, Optional
 
 from trendradar.ai.client import AIClient
@@ -64,6 +65,7 @@ class AIAnalysisResult:
     include_rss: bool = True             # 是否启用 RSS 分析
     include_web_search: bool = True      # 是否启用联网搜索分析
     include_standalone: bool = False     # 是否启用独立展示区分析
+    generated_at: Optional[datetime] = None
 
 
 class PreparedNewsContent(NamedTuple):

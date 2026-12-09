@@ -66,6 +66,7 @@ _SPANISH = {
     '生成时间': 'Fecha y hora',
     '新增条目': 'Artículos nuevos',
     'AI 分析': 'Análisis de IA',
+    '分析生成时间': 'Resumen generado el',
     '平台 ': 'Plataformas ',
     '源 ': 'Fuentes ',
     '主题 ': 'Tema ',

@@ -60,8 +60,9 @@ report:
   mode: current
 
 display:
-  region_order: [new_items, rss]
+  region_order: [ai_analysis, new_items, rss]
   regions:
+    ai_analysis: true
     new_items: true
     rss: true
 
@@ -73,6 +74,12 @@ notification:
 
 ai_analysis:
   enabled: false
+  language: Spanish
+  prompt_file: ai_analysis.europe.es.txt
+  mode: follow_report
+  include_rss: true
+  include_web_search: false
+  max_news_for_analysis: 50
 
 ai_translation:
   enabled: false
